@@ -1,3 +1,9 @@
 streamlit==1.69.0
 supabase==2.34.3
 bcrypt
+dlib-bin
+face_recognition_models
+numpy
+scikit-learn
+pillow
+setuptools<70

@@ -1,6 +1,7 @@
 import streamlit as st
 from auth import register_teacher, login_teacher
 from subjects import create_subject, get_subjects
+from student_portal import show_student_portal
 
 st.title("Intelligent AI Attendance")
 st.write("Attendance system using Face and Voice Recognition")
@@ -8,7 +9,7 @@ st.write("Attendance system using Face and Voice Recognition")
 role = st.radio("Who are you?", ["Teacher", "Student"])
 
 if role == "Student":
-    st.header("Student Portal")
+    show_student_portal()
 
 elif "teacher" in st.session_state:
     teacher = st.session_state.teacher
