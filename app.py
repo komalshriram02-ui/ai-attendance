@@ -1,5 +1,6 @@
 import streamlit as st
 from auth import register_teacher, login_teacher
+from subjects import create_subject, get_subjects
 
 st.title("Intelligent AI Attendance")
 st.write("Attendance system using Face and Voice Recognition")
@@ -10,11 +11,32 @@ if role == "Student":
     st.header("Student Portal")
 
 elif "teacher" in st.session_state:
+    teacher = st.session_state.teacher
     st.header("Teacher Portal")
-    st.success(f"Welcome, {st.session_state.teacher['name']}!")
+    st.success(f"Welcome, {teacher['name']}!")
     if st.button("Logout"):
         del st.session_state["teacher"]
         st.rerun()
+
+    st.subheader("Create Subject")
+    code = st.text_input("Subject code")
+    subject_name = st.text_input("Subject name")
+    section = st.text_input("Section")
+    if st.button("Create Subject"):
+        if not (code.strip() and subject_name.strip() and section.strip()):
+            st.warning("Please fill in all the details")
+        elif create_subject(teacher["teacher_id"], code.strip().upper(), subject_name.strip(), section.strip()):
+            st.success("Subject created!")
+        else:
+            st.error("This subject code already exists")
+
+    st.subheader("My Subjects")
+    my_subjects = get_subjects(teacher["teacher_id"])
+    if my_subjects:
+        for s in my_subjects:
+            st.write(f"**{s['subject_code']}**: {s['name']} (Section {s['section']})")
+    else:
+        st.info("No subjects yet")
 
 else:
     st.header("Teacher Portal")
