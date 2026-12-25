@@ -2,6 +2,7 @@ import streamlit as st
 from face import get_face_embeddings
 from students import register_student, find_student_by_face
 from enroll import join_subject, get_student_subjects
+from voice_register import show_voice_register
 
 
 def show_student_portal():
@@ -63,7 +64,9 @@ def show_dashboard(student):
         del st.session_state["student"]
         st.rerun()
 
+    show_voice_register(student)
     st.subheader("Join a Subject")
+
     code = st.text_input("Enter subject code")
     if st.button("Join Subject"):
         result = join_subject(student["student_id"], code.strip().upper())

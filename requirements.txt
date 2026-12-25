@@ -7,3 +7,7 @@ numpy
 scikit-learn
 pillow
 setuptools<70
+torch==2.8.0
+librosa<0.10
+webrtcvad-wheels
+# install separately: pip install resemblyzer==0.1.4 --no-deps
