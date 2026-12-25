@@ -3,6 +3,7 @@ from auth import register_teacher, login_teacher
 from subjects import create_subject, get_subjects
 from student_portal import show_student_portal
 from teacher_attendance import show_attendance
+from records import show_records
 
 st.title("Intelligent AI Attendance")
 st.write("Attendance system using Face and Voice Recognition")
@@ -40,6 +41,7 @@ elif "teacher" in st.session_state:
     else:
         st.info("No subjects yet")
     show_attendance(my_subjects)
+    show_records(my_subjects)
 
 
 else:
