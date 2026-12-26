@@ -11,6 +11,7 @@ def show_attendance(subjects):
 
     options = {f"{s['subject_code']}: {s['name']}": s["subject_id"] for s in subjects}
     subject_id = options[st.selectbox("Choose subject", list(options))]
+    lecture_no = st.number_input("Lecture number", min_value=1, max_value=10, value=1, key="face_lecture")
     photo = st.camera_input("Take a classroom photo", key="class_photo")
 
     if st.button("Find Present Students"):
@@ -32,6 +33,6 @@ def show_attendance(subjects):
             st.write(f"{s['name']}: {status}")
 
         if st.button("Save Attendance"):
-            save_attendance(subject_id, students, present)
+            save_attendance(subject_id, students, present, lecture_no)
             del st.session_state["result"]
             st.success("Attendance saved!")

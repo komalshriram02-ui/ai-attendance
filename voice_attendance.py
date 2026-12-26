@@ -10,8 +10,9 @@ def show_voice_attendance(subjects):
 
     options = {f"{s['subject_code']}: {s['name']}": s["subject_id"] for s in subjects}
     subject_id = options[st.selectbox("Choose subject", list(options), key="voice_subject")]
+    lecture_no = st.number_input("Lecture number", min_value=1, max_value=10, value=1, key="voice_lecture")
     students = get_enrolled_students(subject_id)
-    present = st.session_state.setdefault(f"voice_present_{subject_id}", set())
+    present = st.session_state.setdefault(f"voice_present_{subject_id}_{lecture_no}", set())
 
     audio = st.audio_input("Record one student's voice", key="class_audio")
     if st.button("Identify Student"):
@@ -35,6 +36,6 @@ def show_voice_attendance(subjects):
         st.write(f"{s['name']}: {status}")
 
     if students and st.button("Save Voice Attendance"):
-        save_attendance(subject_id, students, present)
+        save_attendance(subject_id, students, present, lecture_no)
         present.clear()
         st.success("Attendance saved!")

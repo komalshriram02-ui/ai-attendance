@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import numpy as np
 from auth import supabase
 
@@ -28,13 +29,38 @@ def find_present_students(students, embeddings, threshold=0.55):
     return present_ids
 
 
-def save_attendance(subject_id, students, present_ids):
-    rows = [
-        {
-            "subject_id": subject_id,
-            "student_id": s["student_id"],
-            "is_present": s["student_id"] in present_ids,
-        }
-        for s in students
-    ]
-    supabase.table("attendance_logs").insert(rows).execute()
+def save_attendance(subject_id, students, present_ids, lecture_no=1):
+    ist = timezone(timedelta(hours=5, minutes=30))
+    today = datetime.now(ist).replace(hour=0, minute=0, second=0, microsecond=0)
+
+    existing = (
+        supabase.table("attendance_logs")
+        .select("log_id, student_id, is_present")
+        .eq("subject_id", subject_id)
+        .eq("lecture_no", lecture_no)
+        .gte("marked_at", today.isoformat())
+        .execute()
+        .data
+    )
+    logs = {row["student_id"]: row for row in existing}
+
+    new_rows = []
+    for s in students:
+        student_id = s["student_id"]
+        present = student_id in present_ids
+        if student_id not in logs:
+            new_rows.append(
+                {
+                    "subject_id": subject_id,
+                    "student_id": student_id,
+                    "is_present": present,
+                    "lecture_no": lecture_no,
+                }
+            )
+        elif present and not logs[student_id]["is_present"]:
+            supabase.table("attendance_logs").update({"is_present": True}).eq(
+                "log_id", logs[student_id]["log_id"]
+            ).execute()
+
+    if new_rows:
+        supabase.table("attendance_logs").insert(new_rows).execute()
