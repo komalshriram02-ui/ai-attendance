@@ -2,9 +2,7 @@
 
 
 
-\*\*Live Demo:\*\* https://komal02-ai-attendance.streamlit.app/
-
-
+\*\*Live Demo:\*\* https://komal02-ai-attendance.streamlit.app
 
 
 

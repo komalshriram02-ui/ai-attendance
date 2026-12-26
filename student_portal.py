@@ -67,7 +67,7 @@ def show_dashboard(student):
     show_voice_register(student)
     st.subheader("Join a Subject")
 
-    code = st.text_input("Enter subject code")
+    code = st.text_input("Enter subject code", value=st.query_params.get("code", ""))
     if st.button("Join Subject"):
         result = join_subject(student["student_id"], code.strip().upper())
         if result == "joined":

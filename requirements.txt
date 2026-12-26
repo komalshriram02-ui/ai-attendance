@@ -11,4 +11,5 @@ setuptools<70
 torch==2.8.0
 librosa<0.10
 webrtcvad-wheels
+segno
 resemblyzer==0.1.4; sys_platform == "linux"

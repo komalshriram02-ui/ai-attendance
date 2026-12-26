@@ -5,9 +5,13 @@ from student_portal import show_student_portal
 from teacher_attendance import show_attendance
 from records import show_records
 from voice_attendance import show_voice_attendance
+from qr_share import show_qr
 from home import show_home, open_page
 
 st.set_page_config(page_title="Intelligent AI Attendance", page_icon="🎓")
+
+if "code" in st.query_params and "page" not in st.session_state:
+    st.session_state.page = "student"
 
 page = st.session_state.get("page", "home")
 
@@ -47,6 +51,7 @@ elif "teacher" in st.session_state:
             st.write(f"**{s['subject_code']}**: {s['name']} (Section {s['section']})")
     else:
         st.info("No subjects yet")
+    show_qr(my_subjects)
     show_attendance(my_subjects)
     show_voice_attendance(my_subjects)
     show_records(my_subjects)
