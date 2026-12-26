@@ -2,6 +2,12 @@
 
 
 
+\*\*Live Demo:\*\* https://komal02-ai-attendance.streamlit.app/
+
+
+
+
+
 An attendance system that uses face and voice recognition.
 
 Built as a class project, following Shradha Khapra's course.
