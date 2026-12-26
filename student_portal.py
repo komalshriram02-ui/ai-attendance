@@ -1,5 +1,5 @@
 import streamlit as st
-from face import get_face_embeddings
+from face import get_face_embeddings, get_face_and_eye_ratio, is_same_face
 from students import register_student, find_student_by_face
 from enroll import join_subject, get_student_subjects
 from voice_register import show_voice_register
@@ -21,24 +21,30 @@ def show_student_portal():
 
 
 def show_login():
-    photo = st.camera_input("Take a photo to log in", key="login_photo")
+    open_photo = st.camera_input("Step 1: Take a photo with eyes OPEN", key="login_open")
+    closed_photo = st.camera_input("Step 2: Take a photo with eyes CLOSED", key="login_closed")
+
     if st.button("Login with Face"):
-        if not photo:
-            st.warning("Please take a photo")
+        if not (open_photo and closed_photo):
+            st.warning("Please take both photos")
             return
 
-        embeddings = get_face_embeddings(photo)
-        if len(embeddings) != 1:
-            st.error("Exactly one face should be visible. Please take the photo again")
+        opened = get_face_and_eye_ratio(open_photo)
+        closed = get_face_and_eye_ratio(closed_photo)
+        if not (opened and closed):
+            st.error("Exactly one face should be visible in both photos")
             return
 
-        student = find_student_by_face(embeddings[0])
+        if not (is_same_face(opened[0], closed[0], 0.6) and closed[1] < opened[1] * 0.75):
+            st.error("Liveness check failed. Keep eyes open in step 1 and closed in step 2")
+            return
+
+        student = find_student_by_face(opened[0])
         if student:
             st.session_state.student = student
             st.rerun()
         else:
             st.error("Face not recognized. Please register first")
-
 
 def show_register():
     name = st.text_input("Your full name", key="student_name")

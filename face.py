@@ -21,3 +21,22 @@ def get_face_embeddings(image_file):
 def is_same_face(known, new, threshold=0.55):
     distance = np.linalg.norm(np.array(known) - np.array(new))
     return distance < threshold
+
+def get_face_and_eye_ratio(image_file):
+    image_file.seek(0)
+    image = np.array(Image.open(image_file).convert("RGB"))
+    faces = detector(image, 1)
+    if len(faces) != 1:
+        return None
+
+    shape = shape_predictor(image, faces[0])
+    points = np.array([(p.x, p.y) for p in shape.parts()])
+
+    def ratio(eye):
+        height = np.linalg.norm(eye[1] - eye[5]) + np.linalg.norm(eye[2] - eye[4])
+        width = np.linalg.norm(eye[0] - eye[3])
+        return height / (2 * width)
+
+    eye_ratio = (ratio(points[36:42]) + ratio(points[42:48])) / 2
+    embedding = list(encoder.compute_face_descriptor(image, shape))
+    return embedding, eye_ratio
