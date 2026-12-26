@@ -3,6 +3,7 @@ from face import get_face_embeddings
 from students import register_student, find_student_by_face
 from enroll import join_subject, get_student_subjects
 from voice_register import show_voice_register
+from my_attendance import show_my_attendance
 
 
 def show_student_portal():
@@ -84,3 +85,4 @@ def show_dashboard(student):
             st.write(f"**{s['subject_code']}**: {s['name']} (Section {s['section']})")
     else:
         st.info("No subjects joined yet")
+    show_my_attendance(student)
