@@ -38,3 +38,16 @@ def show_records(subjects):
     table = pd.DataFrame(rows)
     st.dataframe(table, hide_index=True)
     st.download_button("Download CSV", table.to_csv(index=False), "attendance.csv", "text/csv")
+
+    st.subheader("Attendance Percentage")
+    present = table["Status"] == "Present"
+    report = (present.groupby(table["Student"]).mean() * 100).round()
+    st.bar_chart(report)
+
+    low = report[report < 75]
+    if low.empty:
+        st.success("All students have 75% or more attendance")
+    else:
+        st.warning("Students below 75% attendance")
+        for name, percent in low.items():
+            st.write(f"{name}: {percent:.0f}%")
