@@ -1,5 +1,5 @@
 import streamlit as st
-from auth import register_teacher, login_teacher
+from auth import register_teacher, login_teacher, is_valid_invite
 from subjects import create_subject, get_subjects
 from student_portal import show_student_portal
 from teacher_attendance import show_attendance
@@ -70,9 +70,12 @@ else:
         name = st.text_input("Full name", key="reg_name")
         new_user = st.text_input("Username", key="reg_user")
         new_pass = st.text_input("Password", type="password", max_chars=64, key="reg_pass")
+        invite = st.text_input("Teacher invite code", type="password", key="reg_invite")
         if st.button("Register", type="primary"):
             if not (name.strip() and new_user.strip() and new_pass):
                 st.warning("Please fill in all the details")
+            elif not is_valid_invite(invite):
+                st.error("Invalid invite code")
             elif register_teacher(name.strip(), new_user.strip(), new_pass):
                 st.success("Account created! Please log in from the Login tab")
             else:

@@ -25,3 +25,8 @@ def login_teacher(username, password):
     if teacher and bcrypt.checkpw(password.encode(), teacher["password_hash"].encode()):
         return teacher
     return None
+
+
+def is_valid_invite(code):
+    expected = st.secrets.get("TEACHER_INVITE_CODE", "")
+    return bool(expected) and code.strip() == expected
