@@ -5,13 +5,19 @@ from student_portal import show_student_portal
 from teacher_attendance import show_attendance
 from records import show_records
 from voice_attendance import show_voice_attendance
+from home import show_home, open_page
 
-st.title("Intelligent AI Attendance")
-st.write("Attendance system using Face and Voice Recognition")
+st.set_page_config(page_title="Intelligent AI Attendance", page_icon="🎓")
 
-role = st.radio("Who are you?", ["Teacher", "Student"])
+page = st.session_state.get("page", "home")
 
-if role == "Student":
+if page == "home":
+    show_home()
+    st.stop()
+
+st.button("← Back to Home", on_click=open_page, args=("home",))
+
+if page == "student":
     show_student_portal()
 
 elif "teacher" in st.session_state:
@@ -52,7 +58,7 @@ else:
     with login_tab:
         username = st.text_input("Username", key="login_user")
         password = st.text_input("Password", type="password", max_chars=64, key="login_pass")
-        if st.button("Login"):
+        if st.button("Login", type="primary"):
             teacher = login_teacher(username.strip(), password)
             if teacher:
                 st.session_state.teacher = teacher
@@ -64,7 +70,7 @@ else:
         name = st.text_input("Full name", key="reg_name")
         new_user = st.text_input("Username", key="reg_user")
         new_pass = st.text_input("Password", type="password", max_chars=64, key="reg_pass")
-        if st.button("Register"):
+        if st.button("Register", type="primary"):
             if not (name.strip() and new_user.strip() and new_pass):
                 st.warning("Please fill in all the details")
             elif register_teacher(name.strip(), new_user.strip(), new_pass):
