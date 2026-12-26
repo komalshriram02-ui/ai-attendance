@@ -1,3 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 streamlit==1.69.0
 supabase==2.34.3
 bcrypt
@@ -10,4 +11,4 @@ setuptools<70
 torch==2.8.0
 librosa<0.10
 webrtcvad-wheels
-# install separately: pip install resemblyzer==0.1.4 --no-deps
+resemblyzer==0.1.4; sys_platform == "linux"
