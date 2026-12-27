@@ -14,25 +14,31 @@ Built as a class project, following Shradha Khapra's course.
 
 \## Features
 
-\- Teacher registration and login (hashed passwords)
+\- Teacher registration with an invite code, and login with hashed passwords
 
-\- Create subjects
+\- Create subjects and share them with a QR code
 
-\- Student face registration and face login
+\- Student face registration with roll number
 
-\- Students join subjects using a subject code
+\- Face login with a blink-based liveness check
 
 \- Student voice registration
 
-\- Face attendance and voice attendance
+\- Face attendance and voice attendance, lecture-wise
+
+\- Duplicate attendance prevention
 
 \- Attendance records with CSV download
+
+\- Attendance percentage for students and teachers, with a below-75% alert
+
+\- Light and dark theme
 
 
 
 \## Tech Stack
 
-Python, Streamlit, Supabase (PostgreSQL), dlib, Resemblyzer, bcrypt
+Python, Streamlit, Supabase (PostgreSQL), dlib, Resemblyzer, bcrypt, segno
 
 
 
@@ -60,6 +66,8 @@ SUPABASE\_URL = "your-project-url"
 
 SUPABASE\_KEY = "your-secret-key"
 
+TEACHER\_INVITE\_CODE = "your-invite-code"
+
 ```
 
 
@@ -70,7 +78,9 @@ SUPABASE\_KEY = "your-secret-key"
 
 \## Limitations
 
-\- A photo or voice recording could be used to fool the system
+\- The blink check is basic: a video or two different photos could still fool it
+
+\- Classroom face attendance and voice attendance have no liveness check
 
 \- Recognition accuracy depends on lighting and background noise
 
