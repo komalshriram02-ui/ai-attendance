@@ -5,10 +5,11 @@ from auth import supabase
 
 def show_my_attendance(student):
     st.subheader("My Attendance")
+    st.write(f"**Roll No:** {student.get('roll_no') or 'Not set'}")
 
     logs = (
         supabase.table("attendance_logs")
-        .select("is_present, subjects(subject_code)")
+        .select("is_present, subjects(subject_code, name)")
         .eq("student_id", student["student_id"])
         .execute()
         .data
@@ -18,15 +19,18 @@ def show_my_attendance(student):
         return
 
     table = pd.DataFrame(
-        {"Subject": log["subjects"]["subject_code"], "Present": log["is_present"]}
+        {
+            "Subject": f"{log['subjects']['subject_code']}: {log['subjects']['name']}",
+            "Present": log["is_present"],
+        }
         for log in logs
     )
     summary = table.groupby("Subject")["Present"].agg(["sum", "count"])
 
-    for code, row in summary.iterrows():
-        percent = row["sum"] / row["count"] * 100
-        st.metric(code, f"{percent:.0f}%", f"{row['sum']} of {row['count']} lectures", delta_color="off", delta_arrow="off")
-        if percent < 75:
-            st.warning("Attendance is below 75%")
-
-    st.bar_chart(summary["sum"] / summary["count"] * 100)
+    for subject, row in summary.iterrows():
+        percent = int(row["sum"] / row["count"] * 100)
+        with st.container(border=True):
+            st.write(f"**{subject}**")
+            st.progress(percent, text=f"{percent}% ({row['sum']} of {row['count']} lectures)")
+            if percent < 75:
+                st.warning("Attendance is below 75%")

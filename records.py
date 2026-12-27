@@ -30,7 +30,7 @@ def show_records(subjects):
         {
             "Date & Time": datetime.fromisoformat(log["marked_at"]).astimezone(IST).strftime("%d-%m-%Y %I:%M %p"),
             "Lecture": log["lecture_no"],
-            "Roll No": log["students"]["roll_no"],
+            "Roll No": log["students"]["roll_no"] or "-",
             "Student": log["students"]["name"],
             "Status": "Present" if log["is_present"] else "Absent",
         }
@@ -42,13 +42,11 @@ def show_records(subjects):
 
     st.subheader("Attendance Percentage")
     present = table["Status"] == "Present"
-    report = (present.groupby(table["Student"]).mean() * 100).round()
-    st.bar_chart(report)
+    report = present.groupby([table["Roll No"], table["Student"]]).mean() * 100
 
-    low = report[report < 75]
-    if low.empty:
-        st.success("All students have 75% or more attendance")
-    else:
-        st.warning("Students below 75% attendance")
-        for name, percent in low.items():
-            st.write(f"{name}: {percent:.0f}%")
+    for (roll, name), value in report.items():
+        percent = int(value)
+        label = f"Roll {roll} | {name}: {percent}%"
+        if percent < 75:
+            label += " (below 75%)"
+        st.progress(percent, text=label)
