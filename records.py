@@ -16,7 +16,7 @@ def show_records(subjects):
 
     logs = (
         supabase.table("attendance_logs")
-        .select("marked_at, lecture_no, is_present, students(name)")
+        .select("marked_at, lecture_no, is_present, students(name, roll_no)")
         .eq("subject_id", subject_id)
         .order("marked_at", desc=True)
         .execute()
@@ -30,6 +30,7 @@ def show_records(subjects):
         {
             "Date & Time": datetime.fromisoformat(log["marked_at"]).astimezone(IST).strftime("%d-%m-%Y %I:%M %p"),
             "Lecture": log["lecture_no"],
+            "Roll No": log["students"]["roll_no"],
             "Student": log["students"]["name"],
             "Status": "Present" if log["is_present"] else "Absent",
         }

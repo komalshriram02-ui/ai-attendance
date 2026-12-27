@@ -1,6 +1,6 @@
 import streamlit as st
 from face import get_face_embeddings, get_face_and_eye_ratio, is_same_face
-from students import register_student, find_student_by_face
+from students import register_student, find_student_by_face, is_roll_taken
 from enroll import join_subject, get_student_subjects
 from voice_register import show_voice_register
 from my_attendance import show_my_attendance
@@ -46,20 +46,25 @@ def show_login():
         else:
             st.error("Face not recognized. Please register first")
 
+
 def show_register():
     name = st.text_input("Your full name", key="student_name")
+    roll_no = st.text_input("Roll number", key="student_roll")
     consent = st.checkbox("I agree to store my face data for attendance")
     photo = st.camera_input("Take a photo", key="register_photo")
 
     if st.button("Register Face"):
-        if not (name.strip() and consent and photo):
-            st.warning("Please enter your name, give consent and take a photo")
+        roll = roll_no.strip().upper()
+        if not (name.strip() and roll and consent and photo):
+            st.warning("Please enter your name and roll number, give consent and take a photo")
             return
 
         embeddings = get_face_embeddings(photo)
         if len(embeddings) != 1:
             st.error("Exactly one face should be visible. Please take the photo again")
-        elif register_student(name.strip(), embeddings[0]):
+        elif is_roll_taken(roll):
+            st.error("This roll number is already registered")
+        elif register_student(name.strip(), embeddings[0], roll):
             st.success("Face registered successfully! Now choose Login")
         else:
             st.error("This face is already registered")
@@ -73,7 +78,6 @@ def show_dashboard(student):
 
     show_voice_register(student)
     st.subheader("Join a Subject")
-
     code = st.text_input("Enter subject code", value=st.query_params.get("code", ""))
     if st.button("Join Subject"):
         result = join_subject(student["student_id"], code.strip().upper())

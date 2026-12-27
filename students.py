@@ -10,10 +10,15 @@ def find_student_by_face(embedding):
     return None
 
 
-def register_student(name, embedding):
+def is_roll_taken(roll_no):
+    result = supabase.table("students").select("student_id").eq("roll_no", roll_no).execute()
+    return bool(result.data)
+
+
+def register_student(name, embedding, roll_no):
     if find_student_by_face(embedding):
         return False
     supabase.table("students").insert(
-        {"name": name, "face_embedding": embedding}
+        {"name": name, "roll_no": roll_no, "face_embedding": embedding}
     ).execute()
     return True

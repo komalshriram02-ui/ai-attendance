@@ -49,3 +49,4 @@ grant select, insert, update, delete on
   public.subject_students,
   public.attendance_logs
 to service_role;alter table attendance_logs add column lecture_no int not null default 1;
+alter table students add column roll_no text unique;
