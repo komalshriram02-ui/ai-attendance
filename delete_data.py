@@ -1,5 +1,6 @@
 import streamlit as st
 from auth import supabase
+from mailer import send_email
 
 
 def get_latest_request(student_id):
@@ -12,6 +13,24 @@ def get_latest_request(student_id):
         .execute()
     )
     return result.data[0] if result.data else None
+
+
+def notify_teachers(student):
+    rows = (
+        supabase.table("subject_students")
+        .select("subjects(teachers(email))")
+        .eq("student_id", student["student_id"])
+        .execute()
+        .data
+    )
+    emails = {row["subjects"]["teachers"]["email"] for row in rows}
+    for email in emails:
+        send_email(
+            email,
+            "New data deletion request",
+            f"{student['name']} (Roll No: {student.get('roll_no') or '-'}) has sent a data deletion request.\n"
+            "Please log in to the Teacher Portal to review it.",
+        )
 
 
 def show_delete_data(student):
@@ -40,4 +59,5 @@ def show_delete_data(student):
                 supabase.table("deletion_requests").insert(
                     {"student_id": student["student_id"], "reason": reason.strip()}
                 ).execute()
+                notify_teachers(student)
                 st.rerun()

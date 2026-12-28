@@ -1,10 +1,16 @@
 import streamlit as st
 from auth import supabase
 from attendance import get_enrolled_students
+from mailer import send_email
 
 
-def set_status(request_id, status):
+def set_status(request_id, status, student):
     supabase.table("deletion_requests").update({"status": status}).eq("request_id", request_id).execute()
+    send_email(
+        student.get("email"),
+        f"Your data deletion request was {status}",
+        f"Hello {student['name']},\n\nYour data deletion request was {status} by a teacher.",
+    )
 
 
 def show_delete_requests(subjects):
@@ -40,9 +46,9 @@ def show_delete_requests(subjects):
                 supabase.table("students").update(
                     {"face_embedding": None, "voice_embedding": None}
                 ).eq("student_id", r["student_id"]).execute()
-                set_status(r["request_id"], "approved")
+                set_status(r["request_id"], "approved", student)
                 st.rerun()
 
             if reject_col.button("Reject", key=f"reject_{r['request_id']}"):
-                set_status(r["request_id"], "rejected")
+                set_status(r["request_id"], "rejected", student)
                 st.rerun()

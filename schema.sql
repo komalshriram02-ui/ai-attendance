@@ -63,3 +63,4 @@ create table deletion_requests (
 alter table deletion_requests enable row level security;
 
 grant select, insert, update on public.deletion_requests to service_role;
+alter table students add column email text; alter table teachers add column email text;
