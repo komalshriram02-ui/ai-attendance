@@ -24,17 +24,19 @@ def is_roll_taken(roll_no, name):
     return student["name"].strip().lower() != name.lower()
 
 
-def register_student(name, embedding, roll_no):
+def register_student(name, embedding, roll_no, email=None):
     if find_student_by_face(embedding):
         return False
 
+    data = {"face_embedding": embedding}
+    if email:
+        data["email"] = email
+
     old = get_student_by_roll(roll_no)
     if old:
-        supabase.table("students").update({"face_embedding": embedding}).eq(
-            "student_id", old["student_id"]
-        ).execute()
+        supabase.table("students").update(data).eq("student_id", old["student_id"]).execute()
     else:
-        supabase.table("students").insert(
-            {"name": name, "roll_no": roll_no, "face_embedding": embedding}
-        ).execute()
+        data["name"] = name
+        data["roll_no"] = roll_no
+        supabase.table("students").insert(data).execute()
     return True

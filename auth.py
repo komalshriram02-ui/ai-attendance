@@ -10,12 +10,12 @@ def find_teacher(username):
     return result.data[0] if result.data else None
 
 
-def register_teacher(name, username, password):
+def register_teacher(name, username, password, email=None):
     if find_teacher(username):
         return False
     hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
     supabase.table("teachers").insert(
-        {"name": name, "username": username, "password_hash": hashed}
+        {"name": name, "username": username, "password_hash": hashed, "email": email or None}
     ).execute()
     return True
 

@@ -78,14 +78,18 @@ else:
     with register_tab:
         name = st.text_input("Full name", key="reg_name")
         new_user = st.text_input("Username", key="reg_user")
+        email = st.text_input("Email (for notifications, optional)", key="reg_email")
         new_pass = st.text_input("Password", type="password", max_chars=64, key="reg_pass")
         invite = st.text_input("Teacher invite code", type="password", key="reg_invite")
         if st.button("Register", type="primary"):
+            mail = email.strip()
             if not (name.strip() and new_user.strip() and new_pass):
                 st.warning("Please fill in all the details")
+            elif mail and "@" not in mail:
+                st.warning("Please enter a valid email")
             elif not is_valid_invite(invite):
                 st.error("Invalid invite code")
-            elif register_teacher(name.strip(), new_user.strip(), new_pass):
+            elif register_teacher(name.strip(), new_user.strip(), new_pass, mail):
                 st.success("Account created! Please log in from the Login tab")
             else:
                 st.error("This username already exists")

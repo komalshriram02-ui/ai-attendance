@@ -52,13 +52,18 @@ def show_login():
 def show_register():
     name = st.text_input("Your full name", key="student_name")
     roll_no = st.text_input("Roll number", key="student_roll")
+    email = st.text_input("Email (for notifications, optional)", key="student_email")
     consent = st.checkbox("I agree to store my face data for attendance")
     photo = st.camera_input("Take a photo", key="register_photo")
 
     if st.button("Register Face"):
         roll = roll_no.strip().upper()
+        mail = email.strip()
         if not (name.strip() and roll and consent and photo):
             st.warning("Please enter your name and roll number, give consent and take a photo")
+            return
+        if mail and "@" not in mail:
+            st.warning("Please enter a valid email")
             return
 
         embeddings = get_face_embeddings(photo)
@@ -66,7 +71,7 @@ def show_register():
             st.error("Exactly one face should be visible. Please take the photo again")
         elif is_roll_taken(roll, name.strip()):
             st.error("This roll number is already registered")
-        elif register_student(name.strip(), embeddings[0], roll):
+        elif register_student(name.strip(), embeddings[0], roll, mail):
             st.success("Face registered successfully! Now choose Login")
         else:
             st.error("This face is already registered")
