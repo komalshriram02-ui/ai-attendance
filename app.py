@@ -6,6 +6,7 @@ from teacher_attendance import show_attendance
 from records import show_records
 from voice_attendance import show_voice_attendance
 from qr_share import show_qr
+from delete_requests import show_delete_requests
 from home import show_home, open_page
 
 st.set_page_config(page_title="Intelligent AI Attendance", page_icon="🎓")
@@ -55,6 +56,7 @@ elif "teacher" in st.session_state:
     show_attendance(my_subjects)
     show_voice_attendance(my_subjects)
     show_records(my_subjects)
+    show_delete_requests(my_subjects)
 
 else:
     st.header("Teacher Portal")

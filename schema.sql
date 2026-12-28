@@ -50,3 +50,16 @@ grant select, insert, update, delete on
   public.attendance_logs
 to service_role;alter table attendance_logs add column lecture_no int not null default 1;
 alter table students add column roll_no text unique;
+
+
+create table deletion_requests (
+  request_id bigint generated always as identity primary key,
+  student_id bigint not null references students on delete cascade,
+  reason text not null,
+  status text not null default 'pending',
+  created_at timestamptz not null default now()
+);
+
+alter table deletion_requests enable row level security;
+
+grant select, insert, update on public.deletion_requests to service_role;

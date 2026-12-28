@@ -10,15 +10,31 @@ def find_student_by_face(embedding):
     return None
 
 
-def is_roll_taken(roll_no):
-    result = supabase.table("students").select("student_id").eq("roll_no", roll_no).execute()
-    return bool(result.data)
+def get_student_by_roll(roll_no):
+    result = supabase.table("students").select("*").eq("roll_no", roll_no).execute()
+    return result.data[0] if result.data else None
+
+
+def is_roll_taken(roll_no, name):
+    student = get_student_by_roll(roll_no)
+    if not student:
+        return False
+    if student["face_embedding"]:
+        return True
+    return student["name"].strip().lower() != name.lower()
 
 
 def register_student(name, embedding, roll_no):
     if find_student_by_face(embedding):
         return False
-    supabase.table("students").insert(
-        {"name": name, "roll_no": roll_no, "face_embedding": embedding}
-    ).execute()
+
+    old = get_student_by_roll(roll_no)
+    if old:
+        supabase.table("students").update({"face_embedding": embedding}).eq(
+            "student_id", old["student_id"]
+        ).execute()
+    else:
+        supabase.table("students").insert(
+            {"name": name, "roll_no": roll_no, "face_embedding": embedding}
+        ).execute()
     return True

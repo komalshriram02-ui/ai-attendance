@@ -4,6 +4,7 @@ from students import register_student, find_student_by_face, is_roll_taken
 from enroll import join_subject, get_student_subjects
 from voice_register import show_voice_register
 from my_attendance import show_my_attendance
+from delete_data import show_delete_data
 
 
 def show_student_portal():
@@ -62,7 +63,7 @@ def show_register():
         embeddings = get_face_embeddings(photo)
         if len(embeddings) != 1:
             st.error("Exactly one face should be visible. Please take the photo again")
-        elif is_roll_taken(roll):
+        elif is_roll_taken(roll, name.strip()):
             st.error("This roll number is already registered")
         elif register_student(name.strip(), embeddings[0], roll):
             st.success("Face registered successfully! Now choose Login")
@@ -96,3 +97,4 @@ def show_dashboard(student):
     else:
         st.info("No subjects joined yet")
     show_my_attendance(student)
+    show_delete_data(student)
