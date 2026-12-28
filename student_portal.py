@@ -5,6 +5,7 @@ from enroll import join_subject, get_student_subjects
 from voice_register import show_voice_register
 from my_attendance import show_my_attendance
 from delete_data import show_delete_data
+from notifications import student_notifications
 
 
 def show_student_portal():
@@ -73,6 +74,7 @@ def show_register():
 
 def show_dashboard(student):
     st.success(f"Welcome, {student['name']}!")
+    student_notifications(student["student_id"])
     if st.button("Logout", key="student_logout"):
         del st.session_state["student"]
         st.rerun()
