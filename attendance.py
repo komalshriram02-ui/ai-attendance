@@ -13,19 +13,27 @@ def get_enrolled_students(subject_id):
     return [row["students"] for row in result.data]
 
 
-def find_present_students(students, embeddings, threshold=0.55):
+def find_matches(students, embeddings, sure=0.50, doubt=0.60):
     present_ids = set()
+    doubtful_ids = set()
     known = [s for s in students if s["face_embedding"]]
     if not known:
-        return present_ids
+        return present_ids, doubtful_ids
 
     for face in embeddings:
         distances = [
             np.linalg.norm(np.array(s["face_embedding"]) - np.array(face)) for s in known
         ]
         best = int(np.argmin(distances))
-        if distances[best] < threshold:
+        if distances[best] < sure:
             present_ids.add(known[best]["student_id"])
+        elif distances[best] < doubt:
+            doubtful_ids.add(known[best]["student_id"])
+    return present_ids, doubtful_ids - present_ids
+
+
+def find_present_students(students, embeddings, threshold=0.55):
+    present_ids, _ = find_matches(students, embeddings, threshold, threshold)
     return present_ids
 
 

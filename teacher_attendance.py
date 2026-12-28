@@ -1,6 +1,7 @@
+import time
 import streamlit as st
 from face import get_face_embeddings
-from attendance import get_enrolled_students, find_present_students, save_attendance
+from attendance import get_enrolled_students, find_matches, save_attendance
 
 
 def show_attendance(subjects):
@@ -22,17 +23,27 @@ def show_attendance(subjects):
         if not students:
             st.info("No students have joined this subject")
             return
-        present = find_present_students(students, get_face_embeddings(photo))
-        st.session_state.result = (subject_id, students, present)
+        present, doubtful = find_matches(students, get_face_embeddings(photo))
+        st.session_state.result = (subject_id, students, present, doubtful, time.time())
 
     result = st.session_state.get("result")
-    if result and result[0] == subject_id:
-        _, students, present = result
-        for s in students:
-            status = "✅ Present" if s["student_id"] in present else "❌ Absent"
-            st.write(f"{s['name']}: {status}")
+    if not (result and result[0] == subject_id):
+        return
 
-        if st.button("Save Attendance"):
-            save_attendance(subject_id, students, present, lecture_no)
-            del st.session_state["result"]
-            st.success("Attendance saved!")
+    _, students, present, doubtful, run_id = result
+    confirmed = set()
+    for s in students:
+        label = f"{s['name']} (Roll No: {s.get('roll_no') or '-'})"
+        if s["student_id"] in present:
+            st.write(f"{label}: ✅ Present")
+        elif s["student_id"] in doubtful:
+            st.warning(f"{label}: 🔍 Doubtful match. Please check")
+            if st.checkbox("Yes, this student is present", key=f"doubt_{run_id}_{s['student_id']}"):
+                confirmed.add(s["student_id"])
+        else:
+            st.write(f"{label}: ❌ Absent")
+
+    if st.button("Save Attendance"):
+        save_attendance(subject_id, students, present | confirmed, lecture_no)
+        del st.session_state["result"]
+        st.success("Attendance saved!")
