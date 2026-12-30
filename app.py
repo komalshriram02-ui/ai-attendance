@@ -1,11 +1,11 @@
 import streamlit as st
 from auth import register_teacher, login_teacher, is_valid_invite
-from subjects import create_subject, get_subjects
+from subjects import get_subjects
 from student_portal import show_student_portal
 from teacher_attendance import show_attendance
 from records import show_records
 from voice_attendance import show_voice_attendance
-from qr_share import show_qr
+from manage_subjects import show_manage_subjects
 from delete_requests import show_delete_requests
 from notifications import teacher_notifications
 from home import show_home, open_page
@@ -35,30 +35,24 @@ elif "teacher" in st.session_state:
         del st.session_state["teacher"]
         st.rerun()
 
-    st.subheader("Create Subject")
-    code = st.text_input("Subject code")
-    subject_name = st.text_input("Subject name")
-    section = st.text_input("Section")
-    if st.button("Create Subject"):
-        if not (code.strip() and subject_name.strip() and section.strip()):
-            st.warning("Please fill in all the details")
-        elif create_subject(teacher["teacher_id"], code.strip().upper(), subject_name.strip(), section.strip()):
-            st.success("Subject created!")
-        else:
-            st.error("This subject code already exists")
+    options = ["📸 Take Attendance", "📚 Manage Subjects", "📊 Records", "🔔 Requests"]
+    section = st.segmented_control(
+        "Menu", options, default=options[0], key="teacher_menu", label_visibility="collapsed"
+    ) or options[0]
+    st.divider()
 
-    st.subheader("My Subjects")
-    my_subjects = get_subjects(teacher["teacher_id"])
-    if my_subjects:
-        for s in my_subjects:
-            st.write(f"**{s['subject_code']}**: {s['name']} (Section {s['section']})")
+    if section == options[1]:
+        show_manage_subjects(teacher["teacher_id"])
     else:
-        st.info("No subjects yet")
-    show_qr(my_subjects)
-    show_attendance(my_subjects)
-    show_voice_attendance(my_subjects)
-    show_records(my_subjects)
-    show_delete_requests(my_subjects)
+        my_subjects = get_subjects(teacher["teacher_id"])
+        if section == options[0]:
+            show_attendance(my_subjects)
+            st.divider()
+            show_voice_attendance(my_subjects)
+        elif section == options[2]:
+            show_records(my_subjects)
+        else:
+            show_delete_requests(my_subjects)
 
 else:
     st.header("Teacher Portal")
