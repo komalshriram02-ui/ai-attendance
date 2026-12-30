@@ -28,11 +28,17 @@ CSS = """
 
 FEATURES = [
     ("📸", "Face Attendance", "One classroom photo marks registered students present."),
+    ("🔍", "Doubtful Match Review", "The teacher verifies weak face matches before saving."),
     ("🎙️", "Voice Attendance", "Students are identified by their voice."),
     ("👁️", "Blink Check", "Eyes open and closed photos help block printed pictures."),
     ("🔳", "QR Join", "Scan a code to join a subject."),
-    ("📊", "Smart Reports", "Lecture-wise records, percentage and CSV download."),
+    ("📚", "Subject Cards", "See students and classes held for every subject."),
+    ("🗓️", "Lecture-wise Records", "No duplicate entries, with CSV download."),
+    ("📈", "75% Calculator", "Know how many lectures you need or can miss."),
+    ("🔔", "Notifications", "In-app and email alerts for data requests."),
+    ("🛡️", "Data Control", "Request deletion of face and voice data."),
     ("🔐", "Secure Access", "Hashed passwords and teacher invite code."),
+    ("🌗", "Light and Dark", "Choose the theme you like."),
 ]
 
 STEPS = [
@@ -87,6 +93,7 @@ def show_home():
     )
     st.html(
         '<div class="title">Built with</div><div class="chips"><span>Python</span><span>Streamlit</span>'
-        "<span>Supabase</span><span>dlib</span><span>Resemblyzer</span><span>bcrypt</span></div>"
+        "<span>Supabase</span><span>dlib</span><span>Resemblyzer</span><span>bcrypt</span>"
+        "<span>segno</span><span>Gmail SMTP</span></div>"
         '<div class="foot">Intelligent AI Attendance • Class project</div>'
     )
