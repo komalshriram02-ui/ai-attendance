@@ -32,16 +32,11 @@ def find_matches(students, embeddings, sure=0.50, doubt=0.60):
     return present_ids, doubtful_ids - present_ids
 
 
-def find_present_students(students, embeddings, threshold=0.55):
-    present_ids, _ = find_matches(students, embeddings, threshold, threshold)
-    return present_ids
-
-
-def save_attendance(subject_id, students, present_ids, lecture_no=1):
+def get_today_logs(subject_id, lecture_no):
     ist = timezone(timedelta(hours=5, minutes=30))
     today = datetime.now(ist).replace(hour=0, minute=0, second=0, microsecond=0)
 
-    existing = (
+    rows = (
         supabase.table("attendance_logs")
         .select("log_id, student_id, is_present")
         .eq("subject_id", subject_id)
@@ -50,7 +45,11 @@ def save_attendance(subject_id, students, present_ids, lecture_no=1):
         .execute()
         .data
     )
-    logs = {row["student_id"]: row for row in existing}
+    return {row["student_id"]: row for row in rows}
+
+
+def save_attendance(subject_id, students, present_ids, lecture_no=1, override=False):
+    logs = get_today_logs(subject_id, lecture_no)
 
     new_rows = []
     for s in students:
@@ -65,8 +64,8 @@ def save_attendance(subject_id, students, present_ids, lecture_no=1):
                     "lecture_no": lecture_no,
                 }
             )
-        elif present and not logs[student_id]["is_present"]:
-            supabase.table("attendance_logs").update({"is_present": True}).eq(
+        elif present != logs[student_id]["is_present"] and (present or override):
+            supabase.table("attendance_logs").update({"is_present": present}).eq(
                 "log_id", logs[student_id]["log_id"]
             ).execute()
 

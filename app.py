@@ -5,6 +5,7 @@ from student_portal import show_student_portal
 from teacher_attendance import show_attendance
 from records import show_records
 from voice_attendance import show_voice_attendance
+from manual_attendance import show_manual_attendance
 from manage_subjects import show_manage_subjects
 from delete_requests import show_delete_requests
 from notifications import teacher_notifications
@@ -50,6 +51,8 @@ elif "teacher" in st.session_state:
             show_attendance(my_subjects)
             st.divider()
             show_voice_attendance(my_subjects)
+            st.divider()
+            show_manual_attendance(my_subjects)
         elif section == options[2]:
             show_records(my_subjects)
         else:
