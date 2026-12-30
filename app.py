@@ -1,5 +1,5 @@
 import streamlit as st
-from auth import register_teacher, login_teacher, is_valid_invite
+from auth import register_teacher, is_valid_invite
 from subjects import get_subjects
 from student_portal import show_student_portal
 from teacher_attendance import show_attendance
@@ -9,6 +9,7 @@ from manage_subjects import show_manage_subjects
 from delete_requests import show_delete_requests
 from notifications import teacher_notifications
 from home import show_home, open_page
+from login_form import show_login_form
 
 st.set_page_config(page_title="Intelligent AI Attendance", page_icon="🎓")
 
@@ -59,15 +60,7 @@ else:
     login_tab, register_tab = st.tabs(["Login", "Register"])
 
     with login_tab:
-        username = st.text_input("Username", key="login_user")
-        password = st.text_input("Password", type="password", max_chars=64, key="login_pass")
-        if st.button("Login", type="primary"):
-            teacher = login_teacher(username.strip(), password)
-            if teacher:
-                st.session_state.teacher = teacher
-                st.rerun()
-            else:
-                st.error("Invalid username or password")
+        show_login_form()
 
     with register_tab:
         name = st.text_input("Full name", key="reg_name")
