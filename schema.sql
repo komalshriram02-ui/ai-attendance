@@ -64,3 +64,18 @@ alter table deletion_requests enable row level security;
 
 grant select, insert, update on public.deletion_requests to service_role;
 alter table students add column email text; alter table teachers add column email text;
+
+
+create table correction_requests (
+  request_id bigint generated always as identity primary key,
+  log_id bigint not null references attendance_logs on delete cascade,
+  student_id bigint not null references students on delete cascade,
+  reason text not null,
+  status text not null default 'pending',
+  created_at timestamptz not null default now()
+);
+
+alter table correction_requests enable row level security;
+
+grant select, insert, update on public.correction_requests to service_role;
+

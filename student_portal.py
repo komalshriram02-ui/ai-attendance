@@ -6,6 +6,7 @@ from voice_register import show_voice_register
 from my_attendance import show_my_attendance
 from delete_data import show_delete_data
 from notifications import student_notifications
+from correction_request import show_correction_request
 
 
 def show_student_portal():
@@ -84,7 +85,25 @@ def show_dashboard(student):
         del st.session_state["student"]
         st.rerun()
 
-    show_voice_register(student)
+    options = ["📊 My Attendance", "📚 Subjects", "🎙️ Voice", "🔔 Requests"]
+    start = options[1] if "code" in st.query_params else options[0]
+    section = st.segmented_control(
+        "Menu", options, default=start, key="student_menu", label_visibility="collapsed"
+    ) or start
+    st.divider()
+
+    if section == options[0]:
+        show_my_attendance(student)
+    elif section == options[1]:
+        show_subjects(student)
+    elif section == options[2]:
+        show_voice_register(student)
+    else:
+        show_correction_request(student)
+        show_delete_data(student)
+
+
+def show_subjects(student):
     st.subheader("Join a Subject")
     code = st.text_input("Enter subject code", value=st.query_params.get("code", ""))
     if st.button("Join Subject"):
@@ -100,8 +119,7 @@ def show_dashboard(student):
     subjects = get_student_subjects(student["student_id"])
     if subjects:
         for s in subjects:
-            st.write(f"**{s['subject_code']}**: {s['name']} (Section {s['section']})")
+            with st.container(border=True):
+                st.write(f"**{s['subject_code']}**: {s['name']} (Section {s['section']})")
     else:
         st.info("No subjects joined yet")
-    show_my_attendance(student)
-    show_delete_data(student)

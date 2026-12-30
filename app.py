@@ -8,6 +8,7 @@ from voice_attendance import show_voice_attendance
 from manual_attendance import show_manual_attendance
 from manage_subjects import show_manage_subjects
 from delete_requests import show_delete_requests
+from correction_review import show_correction_review
 from notifications import teacher_notifications
 from home import show_home, open_page
 from login_form import show_login_form
@@ -56,6 +57,8 @@ elif "teacher" in st.session_state:
         elif section == options[2]:
             show_records(my_subjects)
         else:
+            show_correction_review(my_subjects)
+            st.divider()
             show_delete_requests(my_subjects)
 
 else:
